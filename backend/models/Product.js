@@ -1,0 +1,35 @@
+/**
+ * Abstract Class Product
+ * Demonstrates Abstraction and Encapsulation
+ */
+class Product {
+    constructor(name, price, stock, description, type) {
+        if (new.target === Product) {
+            throw new TypeError("Cannot construct Abstract instances directly");
+        }
+        this.name = name;
+        this.price = price;
+        this.stock = stock;
+        this.description = description;
+        this.type = type;
+        // Encapsulation: extra attributes will be managed by subclasses or specialized methods
+        this.extraAttributes = {};
+    }
+
+    getDetails() {
+        return {
+            name: this.name,
+            price: this.price,
+            stock: this.stock,
+            description: this.description,
+            type: this.type,
+            ...this.extraAttributes
+        };
+    }
+
+    setExtraAttributes(attributes) {
+        this.extraAttributes = attributes;
+    }
+}
+
+module.exports = Product;
