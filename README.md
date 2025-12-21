@@ -100,4 +100,4 @@ MIT License
 
 ## 👨‍💻 Author
 
-Your Name - [GitHub Profile](https://github.com/YOUR_USERNAME)
+M Shoaib Akhtar - [GitHub Profile](https://github.com/shoaibakhtar5)
