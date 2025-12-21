@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
-import { useCart } from '../context/CartContext';
-import { useAuth } from '../context/AuthContext';
-import { useAlert } from '../context/AlertContext';
+import { useCart } from '../context/CartContext.js';
+import { useAuth } from '../context/AuthContext.js';
+import { useAlert } from '../context/AlertContext.js';
 import { createOrder } from '../services/api';
 import { useNavigate } from 'react-router-dom';
 import { ShieldCheck, Truck, CreditCard, ChevronLeft } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const Checkout = () => {
-    const { cart, getCartTotal, clearCart } = useCart();
+    const { cart, getCartTotal, getCartSubtotal, getCartSavings, clearCart } = useCart();
     const { user, loading: authLoading } = useAuth();
     const { showAlert } = useAlert();
     const navigate = useNavigate();
@@ -228,21 +228,36 @@ const Checkout = () => {
                                         <h4 className="font-bold text-gray-800 text-sm line-clamp-1">{item.name}</h4>
                                         <p className="text-gray-500 text-xs mt-1">Qty: {item.quantity}</p>
                                     </div>
-                                    <p className="font-black text-gray-800">${(item.price * item.quantity).toFixed(2)}</p>
+                                    <div className="text-right">
+                                        {item.isSaleActive ? (
+                                            <>
+                                                <p className="text-[10px] text-gray-400 line-through font-bold">${item.price}</p>
+                                                <p className="font-black text-secondary">${(item.finalPrice * item.quantity).toFixed(2)}</p>
+                                            </>
+                                        ) : (
+                                            <p className="font-black text-gray-800">${(item.price * item.quantity).toFixed(2)}</p>
+                                        )}
+                                    </div>
                                 </div>
                             ))}
                         </div>
 
                         <div className="mt-8 pt-8 border-t-2 border-gray-200 space-y-3">
-                            <div className="flex justify-between text-gray-500 font-medium">
+                            <div className="flex justify-between text-gray-500 font-medium text-sm">
                                 <span>Subtotal</span>
-                                <span>${getCartTotal()}</span>
+                                <span>${getCartSubtotal()}</span>
                             </div>
-                            <div className="flex justify-between text-gray-500 font-medium">
+                            {Number(getCartSavings()) > 0 && (
+                                <div className="flex justify-between text-secondary font-bold text-sm">
+                                    <span>Savings</span>
+                                    <span>-${getCartSavings()}</span>
+                                </div>
+                            )}
+                            <div className="flex justify-between text-gray-500 font-medium text-sm">
                                 <span>Shipping</span>
                                 <span className="text-green-500 font-bold">Free</span>
                             </div>
-                            <div className="flex justify-between text-2xl font-black text-gray-800 pt-4">
+                            <div className="flex justify-between text-2xl font-black text-gray-800 pt-4 border-t border-gray-100 mt-4">
                                 <span>Total</span>
                                 <span className="text-primary">${getCartTotal()}</span>
                             </div>

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { useAuth } from '../context/AuthContext';
-import { useAlert } from '../context/AlertContext';
+import { useAuth } from '../context/AuthContext.js';
+import { useAlert } from '../context/AlertContext.js';
 import { User, Lock, Shield, ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 

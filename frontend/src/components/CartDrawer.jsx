@@ -1,11 +1,14 @@
 import React from 'react';
-import { useCart } from '../context/CartContext';
+import { useCart } from '../context/CartContext.js';
 import { X, Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 
 const CartDrawer = () => {
-    const { cart, removeFromCart, getCartTotal, isCartOpen, closeCart, clearCart } = useCart();
+    const {
+        cart, removeFromCart, getCartTotal, getCartSubtotal, getCartSavings,
+        isCartOpen, closeCart, clearCart
+    } = useCart();
     const navigate = useNavigate();
 
     const handleCheckout = () => {
@@ -72,8 +75,17 @@ const CartDrawer = () => {
                                             <h3 className="font-medium text-white line-clamp-1">{item.name}</h3>
                                             <p className="text-sm text-gray-400 capitalize">{item.type}</p>
                                             <div className="flex justify-between items-center mt-2">
-                                                <span className="text-primary font-bold">${item.price}</span>
-                                                <div className="text-xs text-gray-500">Qty: {item.quantity}</div>
+                                                <div className="flex flex-col">
+                                                    {item.isSaleActive ? (
+                                                        <>
+                                                            <span className="text-[10px] text-gray-500 line-through font-bold">${item.price}</span>
+                                                            <span className="text-primary font-bold">${item.finalPrice}</span>
+                                                        </>
+                                                    ) : (
+                                                        <span className="text-primary font-bold">${item.price}</span>
+                                                    )}
+                                                </div>
+                                                <div className="text-xs text-gray-400 font-bold bg-white/5 px-2 py-1 rounded-md">Qty: {item.quantity}</div>
                                             </div>
                                         </div>
                                         <button onClick={() => removeFromCart(item.id)} className="text-gray-500 hover:text-red-400 p-2 h-fit">
@@ -86,12 +98,22 @@ const CartDrawer = () => {
 
                         {/* Footer */}
                         {cart.length > 0 && (
-                            <div className="p-6 border-t border-white/10 bg-black/20">
-                                <div className="flex justify-between items-center mb-4">
-                                    <span className="text-gray-400">Total</span>
-                                    <span className="text-2xl font-bold text-white">${getCartTotal()}</span>
+                            <div className="p-6 border-t border-white/10 bg-black/40 space-y-3">
+                                <div className="flex justify-between items-center text-sm">
+                                    <span className="text-gray-400">Subtotal</span>
+                                    <span className="text-gray-300 font-bold">${getCartSubtotal()}</span>
                                 </div>
-                                <button onClick={handleCheckout} className="btn btn-primary w-full flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-lg">
+                                {Number(getCartSavings()) > 0 && (
+                                    <div className="flex justify-between items-center text-sm">
+                                        <span className="text-secondary font-bold">Discount</span>
+                                        <span className="text-secondary font-black">-${getCartSavings()}</span>
+                                    </div>
+                                )}
+                                <div className="flex justify-between items-center pt-3 border-t border-white/5">
+                                    <span className="text-white font-bold">Total</span>
+                                    <span className="text-2xl font-black text-primary">${getCartTotal()}</span>
+                                </div>
+                                <button onClick={handleCheckout} className="btn btn-primary w-full flex items-center justify-center gap-2 py-4 rounded-2xl font-black text-lg shadow-xl shadow-primary/20">
                                     Checkout Now <ArrowRight className="w-5 h-5" />
                                 </button>
                             </div>

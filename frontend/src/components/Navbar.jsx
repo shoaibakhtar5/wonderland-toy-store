@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext.js';
+import { useCart } from '../context/CartContext.js';
 import { ShoppingBag, Menu, User, LogOut, X, Sparkles, Heart } from 'lucide-react';
 
 const Navbar = () => {

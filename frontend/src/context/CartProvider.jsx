@@ -1,7 +1,6 @@
-import React, { createContext, useState, useContext, useEffect } from 'react';
-import { useAlert } from './AlertContext';
-
-const CartContext = createContext();
+import React, { useState, useEffect } from 'react';
+import { useAlert } from './AlertContext.js';
+import { CartContext } from './CartContext.js';
 
 export const CartProvider = ({ children }) => {
     const [cart, setCart] = useState([]);
@@ -11,7 +10,6 @@ export const CartProvider = ({ children }) => {
     const openCart = () => setIsCartOpen(true);
     const closeCart = () => setIsCartOpen(false);
 
-    // Load cart from local storage on init
     useEffect(() => {
         const storedCart = localStorage.getItem('cart');
         if (storedCart) {
@@ -24,23 +22,24 @@ export const CartProvider = ({ children }) => {
         }
     }, []);
 
-    // Save cart to local storage on change
     useEffect(() => {
         localStorage.setItem('cart', JSON.stringify(cart));
     }, [cart]);
 
     const addToCart = (product) => {
+        const finalPrice = product.isSaleActive ? product.discountedPrice : product.price;
+
         setCart(prev => {
             const existing = prev.find(item => item.id === product.id);
             if (existing) {
                 return prev.map(item =>
-                    item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
+                    item.id === product.id ? { ...item, quantity: item.quantity + 1, finalPrice } : item
                 );
             }
-            return [...prev, { ...product, quantity: 1 }];
+            return [...prev, { ...product, finalPrice, quantity: 1 }];
         });
-        showAlert('Added to Cart', `${product.name} has been added to your cart.`, 'success');
-        setIsCartOpen(true); // Open cart when adding item
+        showAlert('Added to Cart', `${product.name} has been added to your cart at ${product.isSaleActive ? 'sale price!' : 'regular price.'}`, 'success');
+        setIsCartOpen(true);
     };
 
     const removeFromCart = (productId) => {
@@ -52,14 +51,26 @@ export const CartProvider = ({ children }) => {
     };
 
     const getCartTotal = () => {
-        return cart.reduce((total, item) => total + (item.price * item.quantity), 0).toFixed(2);
+        return cart.reduce((total, item) => total + (Number(item.finalPrice || item.price) * item.quantity), 0).toFixed(2);
+    };
+
+    const getCartSubtotal = () => {
+        return cart.reduce((total, item) => total + (Number(item.price) * item.quantity), 0).toFixed(2);
+    };
+
+    const getCartSavings = () => {
+        const subtotal = Number(getCartSubtotal());
+        const total = Number(getCartTotal());
+        return (subtotal - total).toFixed(2);
     };
 
     return (
-        <CartContext.Provider value={{ cart, addToCart, removeFromCart, clearCart, getCartTotal, isCartOpen, openCart, closeCart }}>
+        <CartContext.Provider value={{
+            cart, addToCart, removeFromCart, clearCart,
+            getCartTotal, getCartSubtotal, getCartSavings,
+            isCartOpen, openCart, closeCart
+        }}>
             {children}
         </CartContext.Provider>
     );
 };
-
-export const useCart = () => useContext(CartContext);

@@ -1,15 +1,6 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import ModalAlert from '../components/ModalAlert';
-
-const AlertContext = createContext();
-
-export const useAlert = () => {
-    const context = useContext(AlertContext);
-    if (!context) {
-        throw new Error('useAlert must be used within an AlertProvider');
-    }
-    return context;
-};
+import { AlertContext } from './AlertContext.js';
 
 export const AlertProvider = ({ children }) => {
     const [alertState, setAlertState] = useState({

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { getProductById } from '../services/api';
-import { useCart } from '../context/CartContext';
+import { useCart } from '../context/CartContext.js';
 import { ShoppingCart, ArrowLeft, Star, Heart, Share2, ShieldCheck, Truck } from 'lucide-react';
 import { motion } from 'framer-motion';
 
@@ -90,7 +90,12 @@ const ProductDetails = () => {
                             <span className="px-3 py-1 rounded-full text-xs font-bold bg-primary/10 text-primary uppercase tracking-wider">
                                 {product.type}
                             </span>
-                            {product.stock > 0 && product.stock < 5 && (
+                            {product.isSaleActive && (
+                                <span className="px-3 py-1 rounded-full text-xs font-black bg-secondary text-yellow-900 uppercase tracking-wider animate-pulse border border-yellow-400">
+                                    {product.discount_type === 'PERCENTAGE' ? `${Math.round(product.discount_value)}% OFF` : `Rs. ${Math.round(product.discount_value)} OFF`}
+                                </span>
+                            )}
+                            {product.stock > 0 && product.stock < 5 && !product.isSaleActive && (
                                 <span className="px-3 py-1 rounded-full text-xs font-bold bg-yellow-100 text-yellow-700 uppercase tracking-wider">
                                     Low Stock
                                 </span>
@@ -115,7 +120,14 @@ const ProductDetails = () => {
                         <div className="flex items-center justify-between mb-8 p-4 bg-gray-50 rounded-2xl border border-gray-100">
                             <div>
                                 <p className="text-sm text-gray-400 font-bold mb-1">Price</p>
-                                <p className="text-3xl font-black text-gray-800">${product.price}</p>
+                                {product.isSaleActive ? (
+                                    <div className="flex flex-col">
+                                        <span className="text-sm text-gray-400 line-through font-bold">${product.price}</span>
+                                        <p className="text-3xl font-black text-secondary">${product.discountedPrice}</p>
+                                    </div>
+                                ) : (
+                                    <p className="text-3xl font-black text-gray-800">${product.price}</p>
+                                )}
                             </div>
                             <div className="h-10 w-[2px] bg-gray-200"></div>
                             <div>

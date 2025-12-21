@@ -1,6 +1,6 @@
 import React from 'react';
-import { useFavorites } from '../context/FavoritesContext';
-import { useCart } from '../context/CartContext';
+import { useFavorites } from '../context/FavoritesContext.js';
+import { useCart } from '../context/CartContext.js';
 import { ShoppingCart, Heart } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
@@ -67,7 +67,12 @@ const ProductCard = ({ product }) => {
                         Sold Out
                     </span>
                 )}
-                {!isOutOfStock && product.stock < 5 && (
+                {!isOutOfStock && product.isSaleActive && (
+                    <span className="absolute top-4 right-4 bg-secondary text-yellow-900 border-2 border-yellow-400 text-[10px] font-black px-3 py-1 rounded-full shadow-sm animate-pulse">
+                        {product.discount_type === 'PERCENTAGE' ? `${Math.round(product.discount_value)}% OFF` : `Rs. ${Math.round(product.discount_value)} OFF`}
+                    </span>
+                )}
+                {!isOutOfStock && !product.isSaleActive && product.stock < 5 && (
                     <span className="absolute top-4 right-4 bg-yellow-100 text-yellow-600 border-2 border-yellow-200 text-xs font-bold px-3 py-1 rounded-full">
                         Low Stock
                     </span>
@@ -85,7 +90,16 @@ const ProductCard = ({ product }) => {
                 <p className="text-sm text-gray-500 mb-4 line-clamp-2 h-10 leading-snug">{product.description}</p>
 
                 <div className="flex items-center justify-between mt-auto pt-4 border-t border-gray-100">
-                    <span className="text-2xl font-black text-gray-800">${product.price}</span>
+                    <div className="flex flex-col">
+                        {product.isSaleActive ? (
+                            <>
+                                <span className="text-xs text-gray-400 line-through font-bold">${product.price}</span>
+                                <span className="text-2xl font-black text-secondary">${product.discountedPrice}</span>
+                            </>
+                        ) : (
+                            <span className="text-2xl font-black text-gray-800">${product.price}</span>
+                        )}
+                    </div>
                     <button
                         onClick={(e) => {
                             e.stopPropagation(); // Prevent nav on add to cart

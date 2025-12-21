@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/AuthContext.js';
 import { Package, Calendar, ChevronRight, ShoppingBag } from 'lucide-react';
 
 const MyOrders = () => {
@@ -76,9 +76,9 @@ const MyOrders = () => {
                                     <div className="flex flex-col items-end gap-1">
                                         <div className="text-2xl font-black text-gray-800">${order.total_price}</div>
                                         <div className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide ${order.status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
-                                                order.status === 'shipped' ? 'bg-blue-100 text-blue-700' :
-                                                    order.status === 'delivered' ? 'bg-green-100 text-green-700' :
-                                                        'bg-gray-100 text-gray-700'
+                                            order.status === 'shipped' ? 'bg-blue-100 text-blue-700' :
+                                                order.status === 'delivered' ? 'bg-green-100 text-green-700' :
+                                                    'bg-gray-100 text-gray-700'
                                             }`}>
                                             {order.status === 'shipped' ? 'Dispatched' : order.status}
                                         </div>
@@ -87,9 +87,21 @@ const MyOrders = () => {
 
                                 <div className="space-y-3">
                                     {order.items && order.items.map((item, idx) => (
-                                        <div key={idx} className="flex justify-between items-center py-2 px-4 bg-gray-50 rounded-xl">
-                                            <span className="font-medium text-gray-700">{item.name} <span className="text-gray-400 text-sm">x{item.quantity}</span></span>
-                                            <span className="font-bold text-gray-600">${item.price}</span>
+                                        <div key={idx} className="flex justify-between items-center py-3 px-4 bg-gray-50 rounded-2xl flex-wrap gap-2">
+                                            <div className="flex flex-col">
+                                                <span className="font-bold text-gray-800">{item.name}</span>
+                                                <span className="text-xs text-gray-400 font-bold">Qty: {item.quantity}</span>
+                                            </div>
+                                            <div className="flex flex-col items-end">
+                                                {Number(item.discount_amount) > 0 ? (
+                                                    <>
+                                                        <span className="text-[10px] text-gray-400 line-through font-bold">${Number(item.original_price).toFixed(2)}</span>
+                                                        <span className="text-secondary font-black">${Number(item.price).toFixed(2)}</span>
+                                                    </>
+                                                ) : (
+                                                    <span className="font-bold text-gray-700">${Number(item.price).toFixed(2)}</span>
+                                                )}
+                                            </div>
                                         </div>
                                     ))}
                                 </div>

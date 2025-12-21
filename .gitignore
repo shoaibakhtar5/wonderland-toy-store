@@ -24,7 +24,6 @@ yarn-error.log*
 Thumbs.db
 
 # IDE files
-.vscode/
 .idea/
 *.swp
 *.swo

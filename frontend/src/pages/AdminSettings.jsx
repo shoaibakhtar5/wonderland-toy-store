@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useAuth } from '../context/AuthContext';
-import { useAlert } from '../context/AlertContext';
+import { useAuth } from '../context/AuthContext.js';
+import { useAlert } from '../context/AlertContext.js';
 import { Shield, Plus, Users, Trash2 } from 'lucide-react';
 
 const AdminSettings = () => {

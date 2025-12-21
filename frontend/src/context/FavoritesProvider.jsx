@@ -1,11 +1,8 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { getFavorites, addFavorite as apiAddFavorite, removeFavorite as apiRemoveFavorite } from '../services/api';
-import { useAuth } from './AuthContext';
+import { useAuth } from './AuthContext.js';
 import { useAlert } from './AlertContext';
-
-const FavoritesContext = createContext();
-
-export const useFavorites = () => useContext(FavoritesContext);
+import { FavoritesContext } from './FavoritesContext.js';
 
 export const FavoritesProvider = ({ children }) => {
     const { user } = useAuth();
@@ -13,7 +10,25 @@ export const FavoritesProvider = ({ children }) => {
     const [favorites, setFavorites] = useState([]);
     const [loading, setLoading] = useState(false);
 
-    // ... useEffect ...
+    useEffect(() => {
+        if (user) {
+            fetchFavorites();
+        } else {
+            setFavorites([]);
+        }
+    }, [user]);
+
+    const fetchFavorites = async () => {
+        setLoading(true);
+        try {
+            const res = await getFavorites();
+            setFavorites(res.data);
+        } catch (err) {
+            console.error('Failed to fetch favorites', err);
+        } finally {
+            setLoading(false);
+        }
+    };
 
     const addFavorite = async (product) => {
         if (!user) {
@@ -21,25 +36,22 @@ export const FavoritesProvider = ({ children }) => {
                 'Login Required',
                 'Please log in to add items to your favorites.',
                 'info',
-                () => window.location.href = '/login', // Simple redirect for now, or use useNavigate if we refactor to allow it
+                () => window.location.href = '/login',
                 'Login'
             );
             return;
         }
         try {
-            // Optimistic update
             setFavorites((prev) => [...prev, { ...product, favorited_at: new Date() }]);
             await apiAddFavorite(product.id);
-            // Optionally refetch to be sure
         } catch (err) {
             console.error('Failed to add favorite', err);
-            fetchFavorites(); // Revert on error
+            fetchFavorites();
         }
     };
 
     const removeFavorite = async (productId) => {
         try {
-            // Optimistic update
             setFavorites((prev) => prev.filter(p => p.id !== productId));
             await apiRemoveFavorite(productId);
         } catch (err) {

@@ -1,15 +1,20 @@
 import React, { useEffect, useState } from 'react';
-import { getProducts, createProduct, deleteProduct, getStats } from '../services/api';
-import { useAuth } from '../context/AuthContext';
+import { getProducts, createProduct, deleteProduct, getStats, getProductTypes } from '../services/api';
+import { useAuth } from '../context/AuthContext.js';
 import { useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Settings, Plus, Trash2, AlertTriangle, Upload, Image as ImageIcon, LogOut, DollarSign, Package, Users } from 'lucide-react';
+import { LayoutDashboard, Settings, Plus, Trash2, AlertTriangle, Upload, Image as ImageIcon, LogOut, DollarSign, Package, Users, Megaphone, Tag as LucideTag } from 'lucide-react';
 import AdminCustomers from './AdminCustomers';
 import AdminOrders from './AdminOrders';
 import AdminSettings from './AdminSettings';
+import AdminAnnouncements from './AdminAnnouncements';
+import AdminDiscounts from './AdminDiscounts';
+import ComboBox from '../components/ComboBox';
+import { useNotification } from '../context/NotificationContext.js';
 
 const AdminDashboard = () => {
     const { logoutUser } = useAuth();
     const navigate = useNavigate();
+    const { success, error } = useNotification();
 
     // API URL constant
     const API_BASE_URL = 'http://localhost:5000';
@@ -30,14 +35,23 @@ const AdminDashboard = () => {
     const [description, setDescription] = useState('');
     const [price, setPrice] = useState('');
     const [stock, setStock] = useState('');
-    const [type, setType] = useState('generic');
+    const [type, setType] = useState('Put type here');
     const [image, setImage] = useState(null);
     const [preview, setPreview] = useState(null);
+    const [productTypes, setProductTypes] = useState([]);
+
+    // Discount State
+    const [discountType, setDiscountType] = useState('PERCENTAGE');
+    const [discountValue, setDiscountValue] = useState('0');
+    const [isDiscountActive, setIsDiscountActive] = useState(false);
+    const [saleStartDate, setSaleStartDate] = useState('');
+    const [saleEndDate, setSaleEndDate] = useState('');
 
     useEffect(() => {
         if (activeTab === 'dashboard') {
             fetchData();
         }
+        fetchProductTypes(); // Fetch product types on mount
     }, [activeTab]);
 
     const fetchData = async () => {
@@ -56,6 +70,22 @@ const AdminDashboard = () => {
             console.error('Failed to fetch stats:', err);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const fetchProductTypes = async () => {
+        try {
+            const res = await getProductTypes();
+            // res.data is an array of strings like ['electronic', 'plush', ...]
+            const types = res.data || [];
+            // Add 'other' as a default option if not already present
+            const typesSet = new Set(types);
+            typesSet.add('other');
+            setProductTypes(Array.from(typesSet).sort());
+        } catch (err) {
+            console.error('Failed to fetch product types:', err);
+            // Fallback to default types including 'other'
+            setProductTypes(['board_game', 'educational', 'electronic', 'other', 'plush']);
         }
     };
 
@@ -79,9 +109,11 @@ const AdminDashboard = () => {
             'plush': 2,
             'board_game': 3,
             'educational': 4,
-            'generic': 5
+            'other': 5,
         };
         const categoryId = categoryMap[type] || 5;
+
+        if (!validateDiscount()) return;
 
         const formData = new FormData();
         formData.append('name', name);
@@ -90,6 +122,14 @@ const AdminDashboard = () => {
         formData.append('stock', stock);
         formData.append('type', type);
         formData.append('category_id', categoryId);
+
+        // Discount fields
+        formData.append('discount_type', discountType);
+        formData.append('discount_value', discountValue);
+        formData.append('is_discount_active', isDiscountActive);
+        if (saleStartDate) formData.append('sale_start_date', saleStartDate);
+        if (saleEndDate) formData.append('sale_end_date', saleEndDate);
+
         if (image) formData.append('image', image);
 
         try {
@@ -97,10 +137,27 @@ const AdminDashboard = () => {
             await fetchData(); // Wait for data to refresh to update stats immediately
             setShowModal(false);
             setName(''); setDescription(''); setPrice(''); setStock(''); setType('generic'); setImage(null); setPreview(null);
-            alert('Product Created!');
+            setDiscountType('PERCENTAGE'); setDiscountValue('0'); setIsDiscountActive(false); setSaleStartDate(''); setSaleEndDate('');
+            success('Product created successfully!');
         } catch (err) {
-            alert('Failed to create product: ' + (err.response?.data?.error || err.message));
+            error(err.response?.data?.error || err.message, 'Failed to create product');
         }
+    };
+
+    const validateDiscount = () => {
+        const p = parseFloat(price);
+        const v = parseFloat(discountValue);
+        if (isDiscountActive) {
+            if (discountType === 'PERCENTAGE' && (v < 0 || v > 100)) {
+                error('Percentage discount must be between 0 and 100');
+                return false;
+            }
+            if (discountType === 'FIXED' && (v < 0 || v > p)) {
+                error('Fixed discount cannot exceed product price');
+                return false;
+            }
+        }
+        return true;
     };
 
     const handleDelete = async (id) => {
@@ -150,6 +207,20 @@ const AdminDashboard = () => {
                     >
                         <Users className="w-5 h-5" />
                         Customers
+                    </button>
+                    <button
+                        onClick={() => setActiveTab('announcements')}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all font-bold ${activeTab === 'announcements' ? 'bg-primary text-white shadow-playful' : 'text-gray-500 hover:bg-gray-50 hover:text-primary'}`}
+                    >
+                        <Megaphone className="w-5 h-5" />
+                        Announcements
+                    </button>
+                    <button
+                        onClick={() => setActiveTab('discounts')}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all font-bold ${activeTab === 'discounts' ? 'bg-primary text-white shadow-playful' : 'text-gray-500 hover:bg-gray-50 hover:text-primary'}`}
+                    >
+                        <LucideTag className="w-5 h-5" />
+                        Discounts
                     </button>
                     <button
                         onClick={() => setActiveTab('settings')}
@@ -234,7 +305,16 @@ const AdminDashboard = () => {
                                                         {p.type}
                                                     </span>
                                                 </td>
-                                                <td className="py-4 px-4 font-bold text-gray-600">${p.price}</td>
+                                                <td className="py-4 px-4 font-bold text-gray-600">
+                                                    {p.isSaleActive ? (
+                                                        <div className="flex flex-col">
+                                                            <span className="text-xs text-gray-400 line-through">${p.price}</span>
+                                                            <span className="text-secondary font-black">${p.discountedPrice}</span>
+                                                        </div>
+                                                    ) : (
+                                                        <span>${p.price}</span>
+                                                    )}
+                                                </td>
                                                 <td className="py-4 px-4">
                                                     <span className={`px-3 py-1 rounded-lg text-xs font-bold ${p.stock < 5 ? 'bg-red-100 text-red-500' : 'bg-green-100 text-green-500'}`}>
                                                         {p.stock}
@@ -256,6 +336,10 @@ const AdminDashboard = () => {
                     <AdminOrders />
                 ) : activeTab === 'customers' ? (
                     <AdminCustomers />
+                ) : activeTab === 'announcements' ? (
+                    <AdminAnnouncements />
+                ) : activeTab === 'discounts' ? (
+                    <AdminDiscounts />
                 ) : (
                     <AdminSettings />
                 )}
@@ -311,20 +395,57 @@ const AdminDashboard = () => {
                                 </div>
                             </div>
 
-                            <div>
-                                <label className="block text-sm font-bold text-gray-600 mb-1">Type</label>
-                                <select value={type} onChange={e => setType(e.target.value)} className="input-field bg-gray-50 cursor-pointer">
-                                    <option value="generic">Generic</option>
-                                    <option value="electronic">Electronic</option>
-                                    <option value="plush">Plush</option>
-                                    <option value="board_game">Board Game</option>
-                                    <option value="educational">Educational</option>
-                                </select>
-                            </div>
+                            <ComboBox
+                                value={type}
+                                onChange={setType}
+                                options={productTypes}
+                                label="Product Type"
+                                placeholder="Select or type custom type..."
+                            />
 
                             <div>
                                 <label className="block text-sm font-bold text-gray-600 mb-1">Description</label>
-                                <textarea value={description} onChange={e => setDescription(e.target.value)} required className="input-field h-24" placeholder="Product details..."></textarea>
+                                <textarea value={description} onChange={e => setDescription(e.target.value)} required className="input-field h-20" placeholder="Product details..."></textarea>
+                            </div>
+
+                            {/* Discount Management Section */}
+                            <div className="bg-blue-50/50 p-4 rounded-2xl border border-blue-100 space-y-4">
+                                <div className="flex items-center justify-between">
+                                    <h3 className="text-sm font-black text-primary uppercase">Discount Management</h3>
+                                    <label className="flex items-center cursor-pointer">
+                                        <div className="relative">
+                                            <input type="checkbox" className="sr-only" checked={isDiscountActive} onChange={e => setIsDiscountActive(e.target.checked)} />
+                                            <div className={`block w-10 h-6 rounded-full transition-colors ${isDiscountActive ? 'bg-primary' : 'bg-gray-300'}`}></div>
+                                            <div className={`dot absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform ${isDiscountActive ? 'translate-x-4' : ''}`}></div>
+                                        </div>
+                                        <span className="ml-3 text-xs font-bold text-gray-600">Active Sale</span>
+                                    </label>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="block text-xs font-bold text-gray-500 mb-1">Discount Type</label>
+                                        <select value={discountType} onChange={e => setDiscountType(e.target.value)} className="input-field py-1 h-10 text-sm">
+                                            <option value="PERCENTAGE">Percentage (%)</option>
+                                            <option value="FIXED">Fixed Amount (Rs)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-gray-500 mb-1">Discount Value</label>
+                                        <input value={discountValue} type="number" onChange={e => setDiscountValue(e.target.value)} className="input-field py-1 h-10 text-sm" placeholder="0" />
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="block text-xs font-bold text-gray-500 mb-1">Start Date</label>
+                                        <input value={saleStartDate} type="datetime-local" onChange={e => setSaleStartDate(e.target.value)} className="input-field py-1 h-10 text-sm" />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-gray-500 mb-1">End Date</label>
+                                        <input value={saleEndDate} type="datetime-local" onChange={e => setSaleEndDate(e.target.value)} className="input-field py-1 h-10 text-sm" />
+                                    </div>
+                                </div>
                             </div>
 
                             <button type="submit" className="btn btn-primary w-full mt-4">Create Product</button>

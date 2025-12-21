@@ -44,6 +44,7 @@ async function setupDatabase() {
         // Create Products Table
         // type column discriminates the specialized object (electronic, plush, etc.)
         // extra_attributes stores specific fields (battery_life, material, etc.) as JSON
+        // Changed from ENUM to VARCHAR to allow flexible custom types (Open/Closed Principle)
         await connection.query(`
             CREATE TABLE IF NOT EXISTS products (
                 id INT AUTO_INCREMENT PRIMARY KEY,
@@ -52,7 +53,7 @@ async function setupDatabase() {
                 price DECIMAL(10, 2) NOT NULL,
                 stock INT DEFAULT 0,
                 category_id INT,
-                type ENUM('electronic', 'plush', 'board_game', 'educational', 'generic') DEFAULT 'generic',
+                type VARCHAR(100) NOT NULL DEFAULT 'generic',
                 image_url VARCHAR(255),
                 extra_attributes JSON, 
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -60,6 +61,28 @@ async function setupDatabase() {
             )
         `);
         console.log('Table products created.');
+
+        // Migration: Convert existing ENUM type column to VARCHAR if needed
+        try {
+            const [columns] = await connection.query(`
+                SELECT COLUMN_TYPE 
+                FROM INFORMATION_SCHEMA.COLUMNS 
+                WHERE TABLE_SCHEMA = 'wonderland_toys' 
+                AND TABLE_NAME = 'products' 
+                AND COLUMN_NAME = 'type'
+            `);
+
+            if (columns.length > 0 && columns[0].COLUMN_TYPE.startsWith('enum')) {
+                console.log('Migrating product type from ENUM to VARCHAR...');
+                await connection.query(`
+                    ALTER TABLE products 
+                    MODIFY COLUMN type VARCHAR(100) NOT NULL DEFAULT 'generic'
+                `);
+                console.log('Product type column migrated to VARCHAR successfully.');
+            }
+        } catch (err) {
+            console.log('Type column migration check:', err.message);
+        }
 
         // Create Orders Table
         await connection.query(`
@@ -101,6 +124,21 @@ async function setupDatabase() {
         )
             `);
         console.log('Table favorites created.');
+
+        // Create Announcements Table
+        await connection.query(`
+            CREATE TABLE IF NOT EXISTS announcements (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                title VARCHAR(255) NOT NULL,
+                message TEXT NOT NULL,
+                is_active BOOLEAN DEFAULT true,
+                start_date DATETIME,
+                end_date DATETIME,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+            )
+        `);
+        console.log('Table announcements created.');
 
         // Migration: Add Shipping Details to Orders (Safe migration)
         const shippingColumns = [

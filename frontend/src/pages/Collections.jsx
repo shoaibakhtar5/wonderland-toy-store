@@ -4,11 +4,11 @@ import { Layers, Gamepad2, Baby, Brain, Zap, Box } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const collections = [
-    { id: 'electronic', name: 'Electronic Toys', icon: Zap, color: 'bg-blue-100 text-blue-600', desc: 'Robots, Gadgets & More' },
-    { id: 'plush', name: 'Plush Toys', icon: Baby, color: 'bg-pink-100 text-pink-600', desc: 'Soft & Cuddly Friends' },
-    { id: 'board_game', name: 'Board Games', icon: Gamepad2, color: 'bg-purple-100 text-purple-600', desc: 'Fun for the Whole Family' },
-    { id: 'educational', name: 'Educational', icon: Brain, color: 'bg-green-100 text-green-600', desc: 'Learn & Play' },
-    { id: 'generic', name: 'All Others', icon: Box, color: 'bg-orange-100 text-orange-600', desc: 'Miscellaneous Fun' },
+    { id: 1, name: 'Electronic Toys', icon: Zap, color: 'bg-blue-100 text-blue-600', desc: 'Robots, Gadgets & More' },
+    { id: 2, name: 'Plush Toys', icon: Baby, color: 'bg-pink-100 text-pink-600', desc: 'Soft & Cuddly Friends' },
+    { id: 3, name: 'Board Games', icon: Gamepad2, color: 'bg-purple-100 text-purple-600', desc: 'Fun for the Whole Family' },
+    { id: 4, name: 'Educational', icon: Brain, color: 'bg-green-100 text-green-600', desc: 'Learn & Play' },
+    { id: 5, name: 'Others/Miscellaneous', icon: Box, color: 'bg-orange-100 text-orange-600', desc: 'Surprise Gems & More' },
 ];
 
 const Collections = () => {

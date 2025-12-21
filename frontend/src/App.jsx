@@ -1,9 +1,11 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider, useAuth } from './context/AuthContext';
-import { CartProvider } from './context/CartContext';
-import { FavoritesProvider } from './context/FavoritesContext';
-import { AlertProvider } from './context/AlertContext';
+import { AuthProvider } from './context/AuthProvider';
+import { useAuth } from './context/AuthContext';
+import { CartProvider } from './context/CartProvider';
+import { FavoritesProvider } from './context/FavoritesProvider';
+import { AlertProvider } from './context/AlertProvider';
+import { NotificationProvider } from './context/NotificationProvider';
 import MainLayout from './components/MainLayout';
 import Home from './pages/Home';
 import ProductDetails from './pages/ProductDetails';
@@ -30,42 +32,42 @@ const AdminRoute = ({ children }) => {
 
 function App() {
   return (
-    <AuthProvider>
-      <AlertProvider>
-        <CartProvider>
-          <FavoritesProvider>
-            <Router>
-              <Routes>
-                {/* Public Routes with Layout */}
-                <Route element={<MainLayout />}>
-                  <Route path="/" element={<Home />} />
-                  <Route path="/shop" element={<Shop />} />
-                  <Route path="/collections" element={<Collections />} />
-                  <Route path="/collections/:category" element={<CollectionDetails />} />
-                  <Route path="/favorites" element={<Favorites />} />
-                  <Route path="/product/:id" element={<ProductDetails />} />
-                  <Route path="/cart" element={<Cart />} />
-                  <Route path="/checkout" element={<Checkout />} />
-                  <Route path="/my-orders" element={<MyOrders />} />
-                  <Route path="/settings" element={<CustomerSettings />} />
-                </Route>
+    <Router>
+      <AuthProvider>
+        <NotificationProvider>
+          <AlertProvider>
+            <CartProvider>
+              <FavoritesProvider>
+                <Routes>
+                  {/* Public Routes with Layout */}
+                  <Route element={<MainLayout />}>
+                    <Route path="/" element={<Home />} />
+                    <Route path="/shop" element={<Shop />} />
+                    <Route path="/collections" element={<Collections />} />
+                    <Route path="/collections/:id" element={<CollectionDetails />} />
+                    <Route path="/product/:id" element={<ProductDetails />} />
+                    <Route path="/login" element={<Login />} />
+                    <Route path="/register" element={<Register />} />
+                    <Route path="/cart" element={<Cart />} />
+                    <Route path="/checkout" element={<Checkout />} />
+                    <Route path="/favorites" element={<Favorites />} />
+                    <Route path="/my-orders" element={<MyOrders />} />
+                    <Route path="/settings" element={<CustomerSettings />} />
+                  </Route>
 
-                {/* Auth Routes */}
-                <Route path="/login" element={<Login />} />
-                <Route path="/register" element={<Register />} />
-
-                {/* Admin Route (No Navbar/Drawer) */}
-                <Route path="/admin" element={
-                  <AdminRoute>
-                    <AdminDashboard />
-                  </AdminRoute>
-                } />
-              </Routes>
-            </Router>
-          </FavoritesProvider>
-        </CartProvider>
-      </AlertProvider>
-    </AuthProvider>
+                  {/* Admin Route (No Navbar/Drawer) */}
+                  <Route path="/admin" element={
+                    <AdminRoute>
+                      <AdminDashboard />
+                    </AdminRoute>
+                  } />
+                </Routes>
+              </FavoritesProvider>
+            </CartProvider>
+          </AlertProvider>
+        </NotificationProvider>
+      </AuthProvider>
+    </Router>
   );
 }
 

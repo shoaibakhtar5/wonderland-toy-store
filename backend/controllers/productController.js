@@ -20,6 +20,15 @@ class ProductController {
         }
     }
 
+    static async getProductTypes(req, res) {
+        try {
+            const types = await ProductService.getDistinctProductTypes();
+            res.json(types);
+        } catch (err) {
+            res.status(500).json({ error: err.message });
+        }
+    }
+
     static async getProductsByCategory(req, res) {
         try {
             const products = await ProductService.getProductsByCategory(req.params.category);

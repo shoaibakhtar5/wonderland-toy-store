@@ -6,6 +6,7 @@ const db = require('./database/db');
 const productRoutes = require('./routes/productRoutes');
 const authRoutes = require('./routes/authRoutes');
 const favoritesRoutes = require('./routes/favoritesRoutes');
+const announcementRoutes = require('./routes/announcementRoutes');
 
 const app = express();
 
@@ -26,6 +27,8 @@ app.use('/api/users', userRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/customer', require('./routes/customerRoutes'));
+app.use('/api/collections', require('./routes/collectionRoutes'));
+app.use('/api/announcements', announcementRoutes);
 
 // Test Route
 app.get('/', (req, res) => {

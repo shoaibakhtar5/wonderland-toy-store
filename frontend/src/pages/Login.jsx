@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { login } from '../services/api';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/AuthContext.js';
 import { useNavigate, Link } from 'react-router-dom';
 import { Lock, Mail, ChevronRight, ArrowLeft } from 'lucide-react';
 

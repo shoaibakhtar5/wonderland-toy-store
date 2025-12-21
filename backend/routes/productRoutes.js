@@ -5,6 +5,7 @@ const upload = require('../middleware/uploadMiddleware');
 
 router.get('/', ProductController.getAllProducts);
 router.get('/stats', ProductController.getStats);
+router.get('/types', ProductController.getProductTypes);
 router.get('/category/:category', ProductController.getProductsByCategory);
 router.get('/:id', ProductController.getProductById);
 router.post('/', upload.single('image'), ProductController.createProduct);

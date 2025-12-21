@@ -1,23 +1,13 @@
-import React, { createContext, useState, useEffect, useContext } from 'react';
-import api from '../services/api';
-
-const AuthContext = createContext();
+import React, { useState, useEffect } from 'react';
+import { AuthContext } from './AuthContext.js';
 
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const storedUser = localStorage.getItem('user');
-        const token = localStorage.getItem('token');
-        if (storedUser && token) {
-            try {
-                setUser(JSON.parse(storedUser));
-            } catch (e) {
-                console.error("Failed to parse user from local storage", e);
-                localStorage.removeItem('user');
-            }
-        }
+        // No auto-login from localStorage
+        // App always starts in guest state for security
         setLoading(false);
     }, []);
 
@@ -39,5 +29,3 @@ export const AuthProvider = ({ children }) => {
         </AuthContext.Provider>
     );
 };
-
-export const useAuth = () => useContext(AuthContext);

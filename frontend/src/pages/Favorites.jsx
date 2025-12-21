@@ -1,5 +1,5 @@
 import React from 'react';
-import { useFavorites } from '../context/FavoritesContext';
+import { useFavorites } from '../context/FavoritesContext.js';
 import ProductCard from '../components/ProductCard';
 import { Heart } from 'lucide-react';
 import { motion } from 'framer-motion';

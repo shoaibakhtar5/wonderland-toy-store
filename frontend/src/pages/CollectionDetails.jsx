@@ -1,41 +1,35 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { getProductsByCategory } from '../services/api';
+import { getProductsByCollectionId, getCollectionById } from '../services/api';
 import ProductCard from '../components/ProductCard';
 import { ArrowLeft, Box } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const CollectionDetails = () => {
-    const { category } = useParams();
+    const { id } = useParams();
     const navigate = useNavigate();
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
-
-    // Map slug to display name
-    const categoryNames = {
-        electronic: 'Electronic Toys',
-        plush: 'Plush Toys',
-        board_game: 'Board Games',
-        educational: 'Educational',
-        generic: 'Generic'
-    };
-
-    const displayName = categoryNames[category] || category;
+    const [collectionName, setCollectionName] = useState('');
 
     useEffect(() => {
-        const fetchProducts = async () => {
+        const fetchCollectionData = async () => {
             setLoading(true);
             try {
-                const res = await getProductsByCategory(category);
-                setProducts(res.data);
+                const [collRes, prodRes] = await Promise.all([
+                    getCollectionById(id),
+                    getProductsByCollectionId(id)
+                ]);
+                setCollectionName(collRes.data.name);
+                setProducts(prodRes.data);
             } catch (err) {
                 console.error(err);
             } finally {
                 setLoading(false);
             }
         };
-        fetchProducts();
-    }, [category]);
+        fetchCollectionData();
+    }, [id]);
 
     return (
         <div className="min-h-screen bg-[#f8fafc] py-12 px-4 sm:px-6 lg:px-8">
@@ -48,7 +42,7 @@ const CollectionDetails = () => {
                 </button>
 
                 <div className="mb-12 animate-in slide-in-from-left-4">
-                    <h1 className="text-4xl font-black text-gray-800 capitalize">{displayName}</h1>
+                    <h1 className="text-4xl font-black text-gray-800 capitalize">{collectionName}</h1>
                     <p className="text-gray-500 font-medium mt-1">Found {products.length} products</p>
                 </div>
 

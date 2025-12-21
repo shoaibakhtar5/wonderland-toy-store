@@ -16,9 +16,18 @@ class AdminController {
     static async dispatchOrder(req, res) {
         try {
             const { id } = req.params;
-            // Map 'Dispatched' to 'shipped' as per DB enum
             await OrderService.updateOrderStatus(id, 'shipped');
             res.json({ message: 'Order dispatched successfully' });
+        } catch (err) {
+            res.status(500).json({ error: err.message });
+        }
+    }
+
+    static async getOrderItems(req, res) {
+        try {
+            const { id } = req.params;
+            const items = await OrderService.getOrderItems(id);
+            res.json(items);
         } catch (err) {
             res.status(500).json({ error: err.message });
         }
@@ -28,7 +37,6 @@ class AdminController {
     static async createAdmin(req, res) {
         try {
             const { name, email, password, role } = req.body;
-            // Default to partial_admin if not provided, though FE should provide it
             const result = await AdminService.createAdmin(name, email, password, role);
             res.status(201).json(result);
         } catch (err) {
@@ -48,7 +56,7 @@ class AdminController {
     static async updateCredentials(req, res) {
         try {
             const { newEmail, oldPassword, newPassword } = req.body;
-            const adminId = req.user.id; // From authMiddleware
+            const adminId = req.user.id;
             const result = await AdminService.updateCredentials(adminId, newEmail, oldPassword, newPassword);
             res.json(result);
         } catch (err) {
@@ -61,7 +69,6 @@ class AdminController {
             const adminIdToDelete = parseInt(req.params.id);
             const requestingAdminId = req.user.id;
 
-            // Prevent self-deletion
             if (adminIdToDelete === requestingAdminId) {
                 return res.status(400).json({ error: "You cannot delete your own account." });
             }

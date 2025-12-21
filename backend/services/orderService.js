@@ -26,19 +26,43 @@ class OrderService {
             const orderId = orderResult.insertId;
 
             // Insert Order Items
+            // Insert Order Items
             for (const item of items) {
-                // Verify Stock
-                const [productRows] = await connection.query('SELECT stock FROM products WHERE id = ?', [item.id]);
+                // Verify Stock and Price
+                const [productRows] = await connection.query('SELECT * FROM products WHERE id = ?', [item.id]);
                 if (productRows.length === 0) throw new Error(`Product ${item.id} not found`);
-                if (productRows[0].stock < item.quantity) throw new Error(`Insufficient stock for product ${item.name}`);
+
+                const product = productRows[0];
+                if (product.stock < item.quantity) throw new Error(`Insufficient stock for product ${item.name}`);
+
+                // Calculate back-end price (Security)
+                let backendPrice = Number(product.price);
+                if (product.is_discount_active) {
+                    const now = new Date();
+                    const start = product.sale_start_date ? new Date(product.sale_start_date) : null;
+                    const end = product.sale_end_date ? new Date(product.sale_end_date) : null;
+
+                    if ((!start || now >= start) && (!end || now <= end)) {
+                        if (product.discount_type === 'PERCENTAGE') {
+                            backendPrice = product.price * (1 - (product.discount_value / 100));
+                        } else if (product.discount_type === 'FIXED') {
+                            backendPrice = product.price - product.discount_value;
+                        }
+                        backendPrice = Math.max(0, backendPrice);
+                    }
+                }
 
                 // Deduct Stock
                 await connection.query('UPDATE products SET stock = stock - ? WHERE id = ?', [item.quantity, item.id]);
 
-                // Add Item
+                // Calculate discount amount for history
+                const originalPrice = Number(product.price);
+                const discountAmount = originalPrice - backendPrice;
+
+                // Add Item with verified price and history
                 await connection.query(
-                    'INSERT INTO order_items (order_id, product_id, quantity, price) VALUES (?, ?, ?, ?)',
-                    [orderId, item.id, item.quantity, item.price]
+                    'INSERT INTO order_items (order_id, product_id, quantity, price, original_price, discount_amount) VALUES (?, ?, ?, ?, ?, ?)',
+                    [orderId, item.id, item.quantity, backendPrice, originalPrice, discountAmount]
                 );
             }
 
@@ -79,7 +103,7 @@ class OrderService {
 
         for (let order of orders) {
             const [items] = await db.query(`
-                SELECT p.name, oi.quantity, oi.price
+                SELECT p.name, oi.quantity, oi.price, oi.original_price, oi.discount_amount
                 FROM order_items oi
                 JOIN products p ON oi.product_id = p.id
                 WHERE oi.order_id = ?
@@ -93,6 +117,22 @@ class OrderService {
     static async updateOrderStatus(orderId, status) {
         await db.query('UPDATE orders SET status = ? WHERE id = ?', [status, orderId]);
         return { message: `Order status updated to ${status}` };
+    }
+
+    static async getOrderItems(orderId) {
+        const [items] = await db.query(`
+            SELECT 
+                p.name as product_name, 
+                p.image_url,
+                oi.quantity, 
+                oi.price,
+                oi.original_price,
+                oi.discount_amount
+            FROM order_items oi
+            JOIN products p ON oi.product_id = p.id
+            WHERE oi.order_id = ?
+        `, [orderId]);
+        return items;
     }
 }
 
